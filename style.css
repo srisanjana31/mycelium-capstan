@@ -276,3 +276,76 @@ button:focus-visible {
     background: #294536;
     border-color: #7ba477;
 }
+/* VISUAL POLISH - COMMIT 4 */
+
+body {
+    background:
+        radial-gradient(ellipse at top, #243d30 0%, #101b18 65%);
+}
+
+.game-container {
+    animation: gameAppear 0.8s ease-out;
+}
+
+.game-panel {
+    border-radius: 8px;
+    background: linear-gradient(145deg, #1e382c, #14251e);
+    box-shadow:
+        0 0 20px rgba(103, 173, 103, 0.15),
+        inset 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.tile {
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tile:hover {
+    filter: brightness(1.2);
+}
+
+.capstan {
+    box-shadow: 0 0 8px rgba(212, 166, 92, 0.35);
+}
+
+.dock {
+    animation: dockGlow 2s infinite alternate;
+}
+
+button {
+    transition: all 0.2s ease;
+    border-radius: 4px;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(185, 239, 158, 0.25);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:focus-visible {
+    outline: 3px solid #f2cd78;
+    outline-offset: 3px;
+}
+
+@keyframes dockGlow {
+    from {
+        box-shadow: 0 0 5px #a1b86b;
+    }
+    to {
+        box-shadow: 0 0 16px #c7ed83;
+    }
+}
+
+@keyframes gameAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
