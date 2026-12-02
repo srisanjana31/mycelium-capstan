@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mycelium Capstan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game-container">
+        <header>
+            <p class="subtitle">AN UNDERGROUND PUZZLE ADVENTURE</p>
+            <h1>🍄 MYCELIUM CAPSTAN</h1>
+            <div class="level-info">
+                <span id="level-number">LEVEL 01</span>
+                <span id="level-name">THE FIRST ANCHOR</span>
+            </div>
+        </header>
+
+        <nav class="level-select" aria-label="Level selection">
+            <span class="level-select-label">SELECT LEVEL</span>
+            <div id="level-buttons"></div>
+        </nav>
+
+        <section class="game-panel">
+            <div id="game-grid" class="game-grid"></div>
+        </section>
+
+        <section class="instructions">
+            <h2 id="mission-title">MISSION</h2>
+            <p id="mission-text"></p>
+            <p id="status" aria-live="polite">Explore the fungal grove!</p>
+        </section>
+
+        <section class="controls">
+            <div class="key-info"><span>↑ ↓ ← →</span><small>MOVE</small></div>
+            <div class="key-info"><span>E</span><small>ACTIVATE CAPSTAN</small></div>
+            <div class="key-info"><span>R</span><small>RESTART</small></div>
+        </section>
+
+        <button id="restart" type="button">RESTART LEVEL</button>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

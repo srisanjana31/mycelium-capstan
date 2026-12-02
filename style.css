@@ -1,0 +1,278 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #101b18;
+    color: #e2f5d9;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 750px;
+    text-align: center;
+}
+
+.subtitle {
+    color: #8cbf83;
+    letter-spacing: 4px;
+    font-size: 11px;
+}
+
+h1 {
+    color: #b9ef9e;
+    font-size: clamp(23px, 5vw, 36px);
+    text-shadow: 3px 3px #24442d;
+}
+
+.level-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 25px 0 12px;
+    color: #c5d9a9;
+    font-size: 12px;
+}
+
+.level-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 15px;
+    padding: 10px;
+    background: #1a3027;
+    border: 1px solid #45634b;
+}
+
+.level-select-label {
+    color: #a7c5a0;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+#level-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.level-button {
+    min-width: 34px;
+    padding: 7px 9px;
+    border: 1px solid #7ba477;
+    background: #294536;
+    color: #e2f5d9;
+    font: bold 12px monospace;
+    cursor: pointer;
+}
+
+.level-button.active {
+    background: #b9ef9e;
+    color: #17251e;
+    border-color: #e2ffc9;
+}
+
+.level-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.game-panel {
+    background: #192c25;
+    border: 4px solid #45634b;
+    padding: 12px;
+    box-shadow: 0 0 25px #0a100d;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.tile {
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(14px, 4vw, 27px);
+    background: #294536;
+    border: 1px solid #355c43;
+    user-select: none;
+}
+
+.wall {
+    background: #17251e;
+    border-color: #23392d;
+}
+
+.mushroom {
+    background: #304b39;
+}
+
+.player {
+    background: #537b45;
+    box-shadow: inset 0 0 10px #a3e78b;
+}
+
+.capstan {
+    background: #795a35;
+    border: 2px solid #d4a65c;
+}
+
+.barge {
+    background: #426b7a;
+}
+
+.dock {
+    background: #a1b86b;
+    box-shadow: 0 0 12px #c7ed83;
+}
+
+.instructions {
+    margin-top: 22px;
+    background: #1a3027;
+    padding: 15px;
+    border: 1px solid #45634b;
+}
+
+.instructions h2 {
+    color: #b9ef9e;
+    font-size: 16px;
+}
+
+.instructions p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#status {
+    color: #f2cd78;
+    font-weight: bold;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.key-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.key-info span {
+    background: #355641;
+    padding: 9px;
+    border: 1px solid #7ba477;
+    color: white;
+}
+
+.key-info small {
+    color: #a7c5a0;
+    font-size: 10px;
+}
+
+button {
+    background: #719c57;
+    color: white;
+    padding: 12px 25px;
+    border: 2px solid #b9ef9e;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: #8ab76c;
+}
+
+button:focus-visible {
+    outline: 3px solid #f2cd78;
+    outline-offset: 3px;
+}
+
+@media (max-width: 450px) {
+    body {
+        padding: 12px;
+    }
+
+    .game-panel {
+        padding: 5px;
+    }
+
+    .tile {
+        font-size: 16px;
+    }
+
+    .controls {
+        flex-wrap: wrap;
+    }
+
+    .level-select {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #level-buttons {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
+
+.ending-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(7, 20, 14, 0.96);
+}
+
+.ending-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 30px;
+    color: #d9ffc7;
+    background: #193528;
+    border: 3px solid #8fce78;
+    box-shadow: 0 0 35px #386b43;
+}
+
+.ending-icon {
+    font-size: 55px;
+}
+
+.ending-card h1 {
+    color: #c8ff9c;
+    font-size: clamp(22px, 5vw, 30px);
+}
+
+.ending-card p {
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.ending-card button {
+    margin: 8px 5px 0;
+}
+
+.ending-card .secondary-button {
+    background: #294536;
+    border-color: #7ba477;
+}
