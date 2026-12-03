@@ -423,6 +423,8 @@ function restartCurrentLevel() {
 }
 
 document.addEventListener("keydown", event => {
+    if (event.target.matches("input, textarea, select")) return;
+
     const key = event.key.toLowerCase();
     const controls = {
         arrowup: [0, -1], w: [0, -1],
