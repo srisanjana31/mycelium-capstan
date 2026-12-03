@@ -412,3 +412,20 @@ button:focus-visible {
 .game-footer p {
     margin: 5px 0;
 }
+.level-button {
+    transition: background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.level-button:hover:not(:disabled) {
+    background: #8ab76c;
+    color: #17251e;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(185, 239, 158, 0.2);
+}
+
+.level-button:focus-visible {
+    outline: 3px solid #f2cd78;
+    outline-offset: 3px;
+}
