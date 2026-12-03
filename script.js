@@ -737,6 +737,14 @@ function showLevelEnding() {
 }
 // RESTART
 function restartCurrentLevel() {
+    const shouldRestart = confirm(
+        "Are you sure you want to restart this level? Your current progress will be reset."
+    );
+
+    if (!shouldRestart) {
+        return;
+    }
+
     const ending =
         document.getElementById("ending-screen");
 
