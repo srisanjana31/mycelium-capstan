@@ -491,3 +491,28 @@ button:focus-visible {
 .dock {
     border: 2px solid #d5ef91;
 }
+.ending-card {
+    text-align: center;
+    border-radius: 10px;
+    animation: gameAppear 0.5s ease-out;
+}
+
+.ending-card button {
+    min-width: 150px;
+    margin: 10px 5px;
+}
+
+@media (max-width: 450px) {
+    .ending-card {
+        padding: 20px 12px;
+    }
+
+    .ending-card button {
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .ending-icon {
+        font-size: 45px;
+    }
+}
