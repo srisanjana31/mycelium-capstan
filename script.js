@@ -631,8 +631,8 @@ function completeLevel() {
     completed = true;
     isMoving = false;
 
-    statusText.textContent =
-        `LEVEL ${currentLevel + 1} COMPLETE!`;
+   statusText.textContent =
+    `LEVEL ${currentLevel + 1} COMPLETE! Total moves: ${moveCount}`;
 
     render();
 
@@ -688,6 +688,10 @@ function showLevelEnding() {
                     : "The fungal network is stable. A new path has opened deeper underground."}
             </p>
 
+            <p class="completion-moves">
+                TOTAL MOVES: ${moveCount}
+            </p>
+
             ${nextButton}
 
             <button id="level-menu" class="secondary-button">
@@ -731,7 +735,6 @@ function showLevelEnding() {
                 "Choose an unlocked level to continue.";
         });
 }
-
 // RESTART
 function restartCurrentLevel() {
     const ending =
