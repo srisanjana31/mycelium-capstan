@@ -164,6 +164,7 @@ function renderLevelButtons() {
         button.className = "level-button";
         button.textContent = String(index + 1);
         button.title = level.name;
+        button.setAttribute("aria-label", `Level ${index + 1}: ${level.name}`);
         button.disabled = index + 1 > unlockedLevel;
         if (index === currentLevel) button.classList.add("active");
 
