@@ -2,6 +2,7 @@ const grid = document.getElementById("game-grid");
 const moveCountText = document.getElementById("move-count");
 const statusText = document.getElementById("status");
 const restartButton = document.getElementById("restart");
+const pauseButton = document.getElementById("pause-button");
 const levelNumber = document.getElementById("level-number");
 const levelName = document.getElementById("level-name");
 const missionTitle = document.getElementById("mission-title");
@@ -250,6 +251,7 @@ let phaseIndex = 0;
 let completed = false;
 let isMoving = false;
 let gameVersion = 0;
+let isPaused = false;
 
 function samePosition(a, b) {
     return a && b && a.x === b.x && a.y === b.y;
@@ -347,7 +349,11 @@ function resetLevel() {
 
     completed = false;
     isMoving = false;
-
+    isPaused = false;
+if (pauseButton) {
+    pauseButton.textContent = "PAUSE GAME";
+    pauseButton.disabled = false;
+}
     moveCountText.textContent = moveCount;
 
     updateProgress();
@@ -462,7 +468,7 @@ function render() {
 
 // PLAYER MOVEMENT
 function movePlayer(dx, dy) {
-    if (completed || isMoving) return;
+    if (isPaused || completed || isMoving) return;
 
     const next = point(
         player.x + dx,
@@ -554,7 +560,7 @@ async function runStep(step, version) {
 
 // ACTIVATE CAPSTAN
 async function activateCapstan() {
-    if (completed || isMoving) return;
+    if (isPaused || completed || isMoving) return;
 
     const level = getCurrentLevel();
 
@@ -631,8 +637,8 @@ function completeLevel() {
     completed = true;
     isMoving = false;
 
-   statusText.textContent =
-    `LEVEL ${currentLevel + 1} COMPLETE! Total moves: ${moveCount}`;
+    statusText.textContent =
+        `LEVEL ${currentLevel + 1} COMPLETE! Total moves: ${moveCount}`;
 
     render();
 
@@ -735,6 +741,7 @@ function showLevelEnding() {
                 "Choose an unlocked level to continue.";
         });
 }
+
 // RESTART
 function restartCurrentLevel() {
     const shouldRestart = confirm(
@@ -755,6 +762,24 @@ function restartCurrentLevel() {
     resetLevel();
 }
 
+// PAUSE / RESUME
+if (pauseButton) {
+    pauseButton.addEventListener("click", () => {
+        if (completed || isMoving) {
+            return;
+        }
+
+        isPaused = !isPaused;
+
+        pauseButton.textContent = isPaused
+            ? "RESUME GAME"
+            : "PAUSE GAME";
+
+        statusText.textContent = isPaused
+            ? "Game paused. Resume when ready!"
+            : "Game resumed. Continue exploring!";
+    });
+}
 // KEYBOARD CONTROLS
 document.addEventListener("keydown", event => {
     if (
@@ -766,6 +791,18 @@ document.addEventListener("keydown", event => {
     }
 
     const key = event.key.toLowerCase();
+
+    if (key === "r") {
+        restartCurrentLevel();
+        return;
+    }
+
+    if (key === "p") {
+        pauseButton.click();
+        return;
+    }
+
+    if (isPaused) return;
 
     const controls = {
         arrowup: [0, -1],
@@ -787,9 +824,6 @@ document.addEventListener("keydown", event => {
 
     } else if (key === "e") {
         activateCapstan();
-
-    } else if (key === "r") {
-        restartCurrentLevel();
     }
 });
 

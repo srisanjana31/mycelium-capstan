@@ -349,3 +349,22 @@ button:focus-visible {
         transform: translateY(0);
     }
 }
+/* GRID VISIBILITY FIX */
+
+.game-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-auto-rows: clamp(30px, 8vw, 65px);
+    gap: 3px;
+    min-height: 0;
+}
+
+.tile {
+    min-width: 0;
+    min-height: 30px;
+    aspect-ratio: unset;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
