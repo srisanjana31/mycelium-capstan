@@ -43,3 +43,52 @@ Project Structure
 Developer
 
 Mycelium Capstan – 2D Puzzle Game Project
+## Project Features
+
+- Pixel-art, top-down 2D puzzle gameplay.
+- Five challenging puzzle levels.
+- Player movement using Arrow Keys or WASD.
+- Capstan activation using the E key.
+- Pause and resume using the P key.
+- Restart using the R key.
+- Interactive barges and color-coded phases.
+- Level progress tracking.
+- Game completion screen.
+- Responsive layout for smaller screens.
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+
+## Game Controls
+
+| Key | Action |
+|---|---|
+| Arrow Keys / WASD | Move player |
+| E | Activate capstan |
+| P | Pause / Resume |
+| R | Restart level |
+
+## Levels
+
+1. The First Anchor
+2. Shifting Currents
+3. The Three Phases
+4. Tangled Hyphae
+5. The Mycelium Core
+
+## How to Run
+
+1. Download or clone the repository.
+2. Open the project folder.
+3. Open `index.html` in a web browser.
+4. Start playing!
+
+## Project Goal
+
+Solve puzzles, operate capstans, navigate shifting currents, and complete all five levels in the underground fungal world.
+
+---
+**Developed using HTML, CSS and JavaScript.**
