@@ -826,6 +826,35 @@ document.addEventListener("keydown", event => {
         activateCapstan();
     }
 });
+// MOBILE TOUCH CONTROLS
+
+const touchDirections = {
+    up: [0, -1],
+    down: [0, 1],
+    left: [-1, 0],
+    right: [1, 0]
+};
+
+document.querySelectorAll(".touch-button").forEach(button => {
+    button.addEventListener("click", () => {
+        if (isPaused || completed || isMoving) return;
+
+        const direction = button.dataset.direction;
+        const movement = touchDirections[direction];
+
+        if (movement) {
+            movePlayer(...movement);
+        }
+    });
+});
+
+const touchCapstan = document.getElementById("touch-capstan");
+
+touchCapstan.addEventListener("click", () => {
+    if (isPaused || completed || isMoving) return;
+
+    activateCapstan();
+});
 
 // RESTART BUTTON
 restartButton.addEventListener(

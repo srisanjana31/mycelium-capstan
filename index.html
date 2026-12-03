@@ -30,6 +30,24 @@
 
         <section class="game-panel">
     <div id="game-grid" class="game-grid"></div>
+    <!-- MOBILE TOUCH CONTROLS -->
+<section class="mobile-controls" aria-label="Mobile game controls">
+
+    <div class="direction-pad">
+        <button type="button" class="touch-button" data-direction="up" aria-label="Move up">▲</button>
+
+        <div class="direction-middle">
+            <button type="button" class="touch-button" data-direction="left" aria-label="Move left">◀</button>
+            <button type="button" class="touch-button" data-direction="down" aria-label="Move down">▼</button>
+            <button type="button" class="touch-button" data-direction="right" aria-label="Move right">▶</button>
+        </div>
+    </div>
+
+    <button type="button" id="touch-capstan" class="capstan-touch-button">
+        ACTIVATE CAPSTAN
+    </button>
+
+</section>
     <div class="move-counter">
         MOVES: <span id="move-count">0</span>
     </div>
@@ -69,7 +87,7 @@
     <button id="restart" type="button">RESTART LEVEL</button>
 </div>
     </main>
-    
+
     <footer class="game-footer">
     <p>🍄 MYCELIUM CAPSTAN</p>
     <p>Explore • Solve • Conquer</p>
