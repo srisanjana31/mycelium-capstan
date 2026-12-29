@@ -73,6 +73,40 @@
   let state = null;
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
   let pulse = 0;
+  let groves = [];
+  let spores = [];
+  let stalactites = [];
+
+  function initDecorations(width, height) {
+    groves = Array.from({ length: 14 }, (_, i) => {
+      const onLeft = i % 2 === 0;
+      const x = onLeft
+        ? 18 + ((i * 37) % Math.max(40, layout.offsetX - 24))
+        : layout.offsetX + layout.cellSize * state.cols + 18 + ((i * 41) % Math.max(40, width - (layout.offsetX + layout.cellSize * state.cols) - 30));
+      const y = 40 + ((i * 89) % Math.max(80, height - 70));
+      return {
+        x,
+        y,
+        scale: 0.7 + (i % 4) * 0.22,
+        hue: i % 3 === 0 ? "#38f2c8" : i % 3 === 1 ? "#22d3ee" : "#a78bfa",
+        phase: i * 0.9,
+      };
+    });
+
+    spores = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 97) % Math.max(100, width),
+      y: (i * 61) % Math.max(100, height),
+      r: 1.2 + (i % 3) * 0.7,
+      speed: 0.25 + (i % 4) * 0.12,
+      phase: i * 0.7,
+    }));
+
+    stalactites = Array.from({ length: 16 }, (_, i) => ({
+      x: ((i + 0.5) * width) / 16,
+      len: 14 + (i % 4) * 10,
+      w: 10 + (i % 3) * 5,
+    }));
+  }
 
   function loadLevel(idx) {
     levelIdx = (idx + LEVELS.length) % LEVELS.length;
@@ -106,6 +140,7 @@
     layout.cellSize = cellSize;
     layout.offsetX = Math.floor((rect.width - cellSize * state.cols) / 2);
     layout.offsetY = Math.floor((rect.height - cellSize * state.rows) / 2);
+    initDecorations(rect.width, rect.height);
   }
 
   function traceBeam() {
@@ -170,9 +205,82 @@
     };
   }
 
+  function drawMushroom(x, y, scale, hue, glowAlpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Bioluminescent halo
+    const halo = ctx.createRadialGradient(0, -14, 2, 0, -14, 28);
+    halo.addColorStop(0, hue + "44");
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, -14, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stem
+    ctx.strokeStyle = "#5eead4";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.quadraticCurveTo(-4, -4, 0, -14);
+    ctx.stroke();
+
+    // Cap
+    ctx.fillStyle = hue;
+    ctx.globalAlpha = 0.75 + glowAlpha * 0.25;
+    ctx.beginPath();
+    ctx.ellipse(0, -15, 13, 8, 0, Math.PI, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cap spots
+    ctx.fillStyle = "#ecfeff";
+    ctx.beginPath();
+    ctx.arc(-5, -18, 1.8, 0, Math.PI * 2);
+    ctx.arc(4, -19, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawSubterraneanDecorations(width, height) {
+    // Hanging stalactites
+    ctx.fillStyle = "#0b1216";
+    stalactites.forEach((s) => {
+      ctx.beginPath();
+      ctx.moveTo(s.x - s.w / 2, 0);
+      ctx.lineTo(s.x + s.w / 2, 0);
+      ctx.lineTo(s.x, s.len);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Fungal groves
+    groves.forEach((g) => {
+      const glow = 0.5 + 0.5 * Math.sin(pulse * 0.7 + g.phase);
+      drawMushroom(g.x, g.y, g.scale, g.hue, glow);
+      drawMushroom(g.x + 12 * g.scale, g.y + 4, g.scale * 0.65, g.hue, glow);
+    });
+
+    // Drifting bioluminescent spores
+    spores.forEach((sp) => {
+      sp.y -= sp.speed;
+      if (sp.y < -5) sp.y = height + 5;
+      const alpha = 0.25 + 0.35 * Math.sin(pulse + sp.phase);
+      ctx.fillStyle = `rgba(56, 242, 200, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(sp.x + Math.sin(pulse * 0.5 + sp.phase) * 4, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   function draw() {
     const rect = canvas.getBoundingClientRect();
     ctx.clearRect(0, 0, rect.width, rect.height);
+    drawSubterraneanDecorations(rect.width, rect.height);
 
     const cs = layout.cellSize;
     const segments = traceBeam();
