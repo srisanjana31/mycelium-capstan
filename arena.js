@@ -30,6 +30,9 @@
       walls: [
         [1, 3], [2, 3], [3, 5], [4, 2],
       ],
+      barriers: [
+        { r: 1, c: 6, color: "cyan" },
+      ],
       mirrors: [
         { r: 2, c: 2, rot: 0 },
         { r: 0, c: 2, rot: 0 },
@@ -45,6 +48,10 @@
       targets: [{ r: 1, c: 6 }, { r: 4, c: 6 }],
       walls: [
         [2, 2], [3, 2], [2, 4], [3, 4],
+      ],
+      barriers: [
+        { r: 1, c: 5, color: "amber" },
+        { r: 4, c: 4, color: "red" },
       ],
       mirrors: [
         { r: 1, c: 1, rot: 1 },
@@ -62,6 +69,11 @@
       targets: [{ r: 1, c: 7 }, { r: 5, c: 7 }],
       walls: [
         [2, 4], [3, 4], [4, 4], [1, 2], [5, 2],
+      ],
+      barriers: [
+        { r: 1, c: 6, color: "red" },
+        { r: 3, c: 6, color: "amber" },
+        { r: 5, c: 6, color: "cyan" },
       ],
       mirrors: [
         { r: 3, c: 3, rot: 0 },
@@ -125,6 +137,7 @@
       emitter: { ...src.emitter },
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
+      barriers: (src.barriers || []).map((b) => ({ ...b, open: false })),
       barge: { ...src.barge, progress: 0, targetProgress: 0 },
       currentStrength: src.currentStrength || 0.0005,
       mirrors: src.mirrors.map((m) => ({
@@ -186,6 +199,11 @@
       segments.push({ r1: r, c1: c, r2: nr, c2: nc });
 
       if (state.walls.has(`${nr},${nc}`)) {
+        break;
+      }
+
+      const barrier = state.barriers.find((b) => b.r === nr && b.c === nc);
+      if (barrier && !barrier.open) {
         break;
       }
 
@@ -334,6 +352,14 @@
     ctx.clearRect(0, 0, rect.width, rect.height);
     drawSubterraneanDecorations(rect.width, rect.height);
 
+    // Update barrier states (red: barge >= 20%, amber: barge >= 50%, cyan: forward current)
+    const currentWave = Math.sin(pulse * 0.25);
+    state.barriers.forEach((b) => {
+      if (b.color === "red") b.open = state.barge.progress >= 0.2;
+      else if (b.color === "amber") b.open = state.barge.progress >= 0.5;
+      else if (b.color === "cyan") b.open = currentWave >= 0;
+    });
+
     const cs = layout.cellSize;
     const segments = traceBeam();
 
@@ -396,7 +422,6 @@
     }
 
     // Update and draw heavy barge haulage controlled by anchor chain interactions & shifting currents
-    const currentWave = Math.sin(pulse * 0.25);
     if (!won) {
       state.barge.targetProgress = Math.max(
         0,
@@ -463,6 +488,38 @@
     ctx.arc(bx, by, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    // Draw color-coded barriers (red, amber, cyan)
+    const BARRIER_COLORS = {
+      red: "#ef4444",
+      amber: "#f59e0b",
+      cyan: "#22d3ee",
+    };
+    state.barriers.forEach((b) => {
+      const x = layout.offsetX + b.c * cs;
+      const y = layout.offsetY + b.r * cs;
+      const col = BARRIER_COLORS[b.color] || "#ef4444";
+
+      ctx.save();
+      ctx.globalAlpha = b.open ? 0.22 : 0.9;
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col + "22";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x + 8, y + 8, cs - 16, cs - 16, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!b.open) {
+        ctx.beginPath();
+        ctx.moveTo(x + 14, y + 14);
+        ctx.lineTo(x + cs - 14, y + cs - 14);
+        ctx.moveTo(x + cs - 14, y + 14);
+        ctx.lineTo(x + 14, y + cs - 14);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
 
     // Draw beam
     ctx.save();
