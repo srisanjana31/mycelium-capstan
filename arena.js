@@ -118,7 +118,11 @@
       emitter: { ...src.emitter },
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
-      mirrors: src.mirrors.map((m) => ({ ...m })),
+      mirrors: src.mirrors.map((m) => ({
+        ...m,
+        visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
+        hit: false,
+      })),
     };
     moves = 0;
     won = false;
@@ -146,6 +150,7 @@
 
   function traceBeam() {
     state.targets.forEach((t) => (t.lit = false));
+    state.mirrors.forEach((m) => (m.hit = false));
     const segments = [];
     const visited = new Set();
 
@@ -179,6 +184,7 @@
 
       const mirror = state.mirrors.find((m) => m.r === nr && m.c === nc);
       if (mirror) {
+        mirror.hit = true;
         // rot 0: '/' (0<->1, 2<->3), rot 1: '\' (0<->3, 1<->2)
         if (mirror.rot === 0) {
           dir = [1, 0, 3, 2][dir];
@@ -383,20 +389,54 @@
       ctx.stroke();
     });
 
-    // Draw mirrors
+    // Draw interactive hyphae-network capstans
     state.mirrors.forEach((m) => {
       const p = cellCenter(m.r, m.c);
-      const len = cs * 0.32;
+      const targetAngle = m.rot === 0 ? -Math.PI / 4 : Math.PI / 4;
+      m.visualAngle += (targetAngle - m.visualAngle) * 0.25;
+
+      const drumR = cs * 0.34;
+      const len = cs * 0.28;
+
       ctx.save();
       ctx.translate(p.x, p.y);
-      ctx.rotate(m.rot === 0 ? -Math.PI / 4 : Math.PI / 4);
-      ctx.strokeStyle = "#a7f3d0";
-      ctx.lineWidth = 6;
+      ctx.rotate(m.visualAngle);
+
+      // Capstan drum body
+      ctx.fillStyle = m.hit ? "#0e2f2b" : "#101e22";
+      ctx.strokeStyle = m.hit ? "#38f2c8" : "rgba(56, 242, 200, 0.45)";
+      ctx.lineWidth = m.hit ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, drumR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hyphal spokes on the capstan
+      ctx.strokeStyle = m.hit ? "rgba(56, 242, 200, 0.45)" : "rgba(126, 150, 143, 0.25)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+        ctx.lineTo(Math.cos(a) * (drumR - 3), Math.sin(a) * (drumR - 3));
+        ctx.stroke();
+      }
+
+      // Deflector bar
+      ctx.strokeStyle = m.hit ? "#a7f3d0" : "#5eead4";
+      ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(-len, 0);
       ctx.lineTo(len, 0);
       ctx.stroke();
+
+      // Center capstan hub
+      ctx.fillStyle = m.hit ? "#38f2c8" : "#1b3438";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
     });
   }
