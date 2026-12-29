@@ -1,0 +1,364 @@
+:root {
+  --cavern-void: #050708;
+  --cavern-stone: #0c1114;
+  --cavern-slab: #121a1e;
+  --border-stone: rgba(116, 235, 213, 0.14);
+  --text-bone: #e2ede9;
+  --text-ash: #7e968f;
+  --spore-cyan: #38f2c8;
+  --spore-deep: #0f766e;
+  --bloom-amber: #f59e0b;
+  --bloom-lit: #fde047;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 0%, #0d1f22 0%, var(--cavern-void) 65%);
+  color: var(--text-bone);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.spore-field {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 15% 25%, rgba(56, 242, 200, 0.25), transparent),
+    radial-gradient(1.5px 1.5px at 72% 18%, rgba(253, 224, 71, 0.2), transparent),
+    radial-gradient(2px 2px at 84% 68%, rgba(56, 242, 200, 0.2), transparent),
+    radial-gradient(1.5px 1.5px at 30% 80%, rgba(56, 242, 200, 0.18), transparent);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-18px); }
+}
+
+.game-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 36px;
+}
+
+.cavern-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-stone);
+  margin-bottom: 24px;
+}
+
+.title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sigil {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--spore-cyan), #0b3b36 72%, #041010 100%);
+  box-shadow: 0 0 22px rgba(56, 242, 200, 0.4);
+  border: 1px solid rgba(56, 242, 200, 0.45);
+}
+
+.title-block h1 {
+  font-size: 1.35rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+.tagline {
+  font-size: 0.84rem;
+  color: var(--text-ash);
+  margin-top: 2px;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.hud-chip {
+  background: var(--cavern-stone);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+}
+
+.chip-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ash);
+}
+
+.hud-chip strong {
+  font-size: 1rem;
+  color: var(--spore-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.cavern-main {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 24px;
+  align-items: start;
+}
+
+.board-sanctum {
+  background: var(--cavern-stone);
+  border: 1px solid var(--border-stone);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.board-frame {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: radial-gradient(circle at center, #0a1719 0%, #06090b 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(56, 242, 200, 0.1);
+}
+
+.puzzle-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.tile {
+  width: 74px;
+  height: 74px;
+  background: var(--cavern-slab);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tile:hover:not(.locked) {
+  border-color: rgba(56, 242, 200, 0.45);
+}
+
+.tile.locked {
+  cursor: default;
+  background: #0a0e10;
+}
+
+.tile.lit {
+  border-color: rgba(56, 242, 200, 0.55);
+  box-shadow: inset 0 0 16px rgba(56, 242, 200, 0.16);
+}
+
+.tile.bloom-lit {
+  border-color: rgba(253, 224, 71, 0.75);
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.3);
+}
+
+.tile svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.board-controls {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.level-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-stone {
+  background: var(--cavern-slab);
+  color: var(--text-bone);
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-stone:hover {
+  border-color: var(--spore-cyan);
+  color: var(--spore-cyan);
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.76rem;
+  color: var(--text-ash);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.source { background: var(--spore-cyan); box-shadow: 0 0 8px var(--spore-cyan); }
+.dot.bloom { background: var(--bloom-amber); box-shadow: 0 0 8px var(--bloom-amber); }
+.dot.lit { background: #22d3ee; }
+
+.lore-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-card {
+  background: var(--cavern-stone);
+  border: 1px solid var(--border-stone);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.panel-card h2 {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-ash);
+  margin-bottom: 10px;
+}
+
+.lore-text {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #cbe2db;
+  line-height: 1.55;
+}
+
+.resonance-meter {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.resonance-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--spore-cyan), var(--bloom-lit));
+  transition: width 0.3s ease;
+}
+
+.status-msg {
+  font-size: 0.82rem;
+  color: var(--text-ash);
+}
+
+.instructions ul {
+  padding-left: 18px;
+  font-size: 0.82rem;
+  color: var(--text-ash);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 8, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: var(--cavern-stone);
+  border: 1px solid rgba(56, 242, 200, 0.4);
+  border-radius: 16px;
+  padding: 28px 32px;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(56, 242, 200, 0.2);
+}
+
+.modal-sigil {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bloom-lit), var(--spore-cyan));
+  box-shadow: 0 0 24px rgba(253, 224, 71, 0.5);
+}
+
+.modal-card h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+.modal-card p {
+  font-size: 0.9rem;
+  color: var(--text-ash);
+  margin-bottom: 20px;
+}
+
+.btn-glow {
+  background: var(--spore-cyan);
+  color: #031a16;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .cavern-main {
+    grid-template-columns: 1fr;
+  }
+  .tile {
+    width: 60px;
+    height: 60px;
+  }
+}

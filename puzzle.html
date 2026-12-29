@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUBTERRANE — Underground Fungal Puzzle</title>
+  <link rel="stylesheet" href="puzzle.css" />
+</head>
+<body>
+  <div class="spore-field" aria-hidden="true"></div>
+
+  <div class="game-shell">
+    <header class="cavern-header">
+      <div class="title-block">
+        <div class="sigil" aria-hidden="true"></div>
+        <div>
+          <h1>SUBTERRANE</h1>
+          <p class="tagline">Chamber <span id="levelNum">I</span> · <span id="levelName">The Dormant Root</span></p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-chip">
+          <span class="chip-label">Depth</span>
+          <strong id="depthVal">-140 m</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="chip-label">Blooms Lit</span>
+          <strong id="bloomsVal">0 / 2</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="chip-label">Rotations</span>
+          <strong id="movesVal">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="cavern-main">
+      <section class="board-sanctum">
+        <div class="board-frame">
+          <div id="puzzleGrid" class="puzzle-grid" role="grid" aria-label="Mycelium Conduit Grid"></div>
+        </div>
+
+        <div class="board-controls">
+          <div class="level-nav">
+            <button id="btnPrevLevel" class="btn-stone" type="button">← Deeper</button>
+            <button id="btnResetLevel" class="btn-stone" type="button">Reset Chamber</button>
+            <button id="btnNextLevel" class="btn-stone" type="button">Ascend →</button>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="dot source"></i> Mother Spore</span>
+            <span class="legend-item"><i class="dot bloom"></i> Dormant Bloom</span>
+            <span class="legend-item"><i class="dot lit"></i> Active Hyphae</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lore-panel">
+        <div class="panel-card">
+          <h2>Field Note</h2>
+          <p id="loreText" class="lore-text">
+            "Beneath the limestone crust, the ancient mycelium remembers the path of water. Rotate the severed hyphae to awaken the twin blooms."
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <h2>Chamber Resonance</h2>
+          <div class="resonance-meter">
+            <div class="resonance-bar" id="resonanceBar"></div>
+          </div>
+          <p id="statusMessage" class="status-msg">Awaiting hyphal connection...</p>
+        </div>
+
+        <div class="panel-card instructions">
+          <h2>Ritual</h2>
+          <ul>
+            <li>Click any <strong>hyphal tile</strong> to rotate it 90° clockwise.</li>
+            <li>Channel bioluminescence from the <strong>Mother Spore</strong> to all <strong>Dormant Blooms</strong>.</li>
+            <li>Basalt slabs cannot be rotated.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="victoryModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-sigil"></div>
+      <h2>Chamber Awakened</h2>
+      <p id="victoryLore">The underground network pulses with ancient light.</p>
+      <div class="modal-actions">
+        <button id="btnModalNext" class="btn-glow" type="button">Enter Next Chamber</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="puzzle.js"></script>
+</body>
+</html>
