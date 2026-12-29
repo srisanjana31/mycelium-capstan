@@ -225,6 +225,7 @@
   ];
 
   let levelIdx = 0;
+  let highestUnlockedIdx = 0;
   let moves = 0;
   let totalMoves = 0;
   let won = false;
@@ -271,8 +272,16 @@
     }));
   }
 
+  function updateNavButtons() {
+    btnPrev.disabled = levelIdx <= 0;
+    btnNext.disabled = levelIdx >= highestUnlockedIdx || levelIdx >= LEVELS.length - 1;
+    btnPrev.style.opacity = btnPrev.disabled ? "0.4" : "1";
+    btnNext.style.opacity = btnNext.disabled ? "0.4" : "1";
+  }
+
   function loadLevel(idx) {
-    levelIdx = (idx + LEVELS.length) % LEVELS.length;
+    if (idx < 0 || idx > highestUnlockedIdx || idx >= LEVELS.length) return;
+    levelIdx = idx;
     const src = LEVELS[levelIdx];
     state = {
       rows: src.rows,
@@ -303,6 +312,7 @@
       levelIdx === 0
         ? "Tutorial: Click the capstan (or press Space) to align the beam with the amber crystal and haul the barge."
         : "Click or use Arrows/WASD + Space to ratchet capstans (R: Reset, N/P: Chamber).";
+    updateNavButtons();
     resizeCanvas();
   }
 
@@ -384,7 +394,14 @@
     const bargeDocked = state.barge.progress >= 0.95 && !state.barge.blocked;
     if (allLit && bargeDocked && !won) {
       won = true;
-      hintText.textContent = "Chamber Awakened! Barge docked & crystals lit. Click 'Next' to descend.";
+      if (levelIdx + 1 > highestUnlockedIdx && levelIdx + 1 < LEVELS.length) {
+        highestUnlockedIdx = levelIdx + 1;
+      }
+      updateNavButtons();
+      hintText.textContent =
+        levelIdx === LEVELS.length - 1
+          ? "All Chambers Awakened! You have mastered the Abyssal Dock."
+          : "Chamber Awakened! Next chamber unlocked — click 'Next' or press N to descend.";
     } else if (allLit && !bargeDocked && !won) {
       hintText.textContent = "Crystals lit! Ratchet beam-engaged capstans to haul the barge to the dock.";
     }
