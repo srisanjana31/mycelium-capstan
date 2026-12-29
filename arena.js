@@ -122,7 +122,7 @@
       emitter: { ...src.emitter },
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
-      barge: { ...src.barge, progress: 0 },
+      barge: { ...src.barge, progress: 0, targetProgress: 0 },
       mirrors: src.mirrors.map((m) => ({
         ...m,
         visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
@@ -391,10 +391,11 @@
       }
     }
 
-    // Update and draw heavy barge haulage
+    // Update and draw heavy barge haulage controlled by anchor chain interactions
     const litCount = state.targets.filter((t) => t.lit).length;
-    const targetProgress = litCount / Math.max(1, state.targets.length);
-    state.barge.progress += (targetProgress - state.barge.progress) * 0.05;
+    const beamProgress = litCount / Math.max(1, state.targets.length);
+    const effectiveTarget = Math.max(state.barge.targetProgress, beamProgress);
+    state.barge.progress += (effectiveTarget - state.barge.progress) * 0.08;
 
     const bStart = cellCenter(state.barge.startR, state.barge.startC);
     const bEnd = cellCenter(state.barge.endR, state.barge.endC);
@@ -610,6 +611,8 @@
     mirror.rot = (mirror.rot + 1) % 2;
     mirror.pawlKick = 1.0;
     mirror.chainPull = 1.0;
+    // Anchor chain interaction hauls the heavy barge forward
+    state.barge.targetProgress = Math.min(1, state.barge.targetProgress + 0.2);
     moves++;
     movesCount.textContent = String(moves);
   }
