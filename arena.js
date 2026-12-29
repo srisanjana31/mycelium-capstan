@@ -25,6 +25,7 @@
       cols: 8,
       emitter: { r: 2, c: 0, dir: 1 },
       barge: { startR: 5, startC: 1, endR: 5, endC: 6 },
+      currentStrength: 0.0004,
       targets: [{ r: 4, c: 6 }],
       walls: [
         [1, 3], [2, 3], [3, 5], [4, 2],
@@ -40,6 +41,7 @@
       cols: 8,
       emitter: { r: 5, c: 1, dir: 0 },
       barge: { startR: 0, startC: 0, endR: 0, endC: 6 },
+      currentStrength: 0.0008,
       targets: [{ r: 1, c: 6 }, { r: 4, c: 6 }],
       walls: [
         [2, 2], [3, 2], [2, 4], [3, 4],
@@ -56,6 +58,7 @@
       cols: 9,
       emitter: { r: 3, c: 0, dir: 1 },
       barge: { startR: 6, startC: 1, endR: 6, endC: 7 },
+      currentStrength: 0.0012,
       targets: [{ r: 1, c: 7 }, { r: 5, c: 7 }],
       walls: [
         [2, 4], [3, 4], [4, 4], [1, 2], [5, 2],
@@ -123,6 +126,7 @@
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
       barge: { ...src.barge, progress: 0, targetProgress: 0 },
+      currentStrength: src.currentStrength || 0.0005,
       mirrors: src.mirrors.map((m) => ({
         ...m,
         visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
@@ -391,7 +395,15 @@
       }
     }
 
-    // Update and draw heavy barge haulage controlled by anchor chain interactions
+    // Update and draw heavy barge haulage controlled by anchor chain interactions & shifting currents
+    const currentWave = Math.sin(pulse * 0.25);
+    if (!won) {
+      state.barge.targetProgress = Math.max(
+        0,
+        Math.min(1, state.barge.targetProgress + currentWave * state.currentStrength)
+      );
+    }
+
     const litCount = state.targets.filter((t) => t.lit).length;
     const beamProgress = litCount / Math.max(1, state.targets.length);
     const effectiveTarget = Math.max(state.barge.targetProgress, beamProgress);
@@ -401,6 +413,20 @@
     const bEnd = cellCenter(state.barge.endR, state.barge.endC);
     const bx = bStart.x + (bEnd.x - bStart.x) * state.barge.progress;
     const by = bStart.y + (bEnd.y - bStart.y) * state.barge.progress;
+
+    // Animated shifting current flow along the canal
+    ctx.save();
+    ctx.strokeStyle = currentWave >= 0 ? "rgba(56, 242, 200, 0.28)" : "rgba(245, 158, 11, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 12]);
+    ctx.lineDashOffset = -pulse * (currentWave >= 0 ? 12 : -12);
+    ctx.beginPath();
+    ctx.moveTo(bStart.x, bStart.y - 6);
+    ctx.lineTo(bEnd.x, bEnd.y - 6);
+    ctx.moveTo(bStart.x, bStart.y + 6);
+    ctx.lineTo(bEnd.x, bEnd.y + 6);
+    ctx.stroke();
+    ctx.restore();
 
     // Haulage track & cable
     ctx.save();
