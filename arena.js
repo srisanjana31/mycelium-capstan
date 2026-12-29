@@ -122,6 +122,8 @@
         ...m,
         visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
         hit: false,
+        pawlKick: 0,
+        chainPull: 0,
       })),
     };
     moves = 0;
@@ -447,12 +449,46 @@
       const targetAngle = m.rot === 0 ? -Math.PI / 4 : Math.PI / 4;
       m.visualAngle += (targetAngle - m.visualAngle) * 0.25;
 
+      // Decay ratchet kick & chain pull
+      m.pawlKick *= 0.86;
+      m.chainPull *= 0.88;
+
       const drumR = cs * 0.34;
       const len = cs * 0.28;
 
       ctx.save();
       ctx.translate(p.x, p.y);
+
+      // Ratchet pawl (fixed to tile frame, kicks out as teeth pass)
+      ctx.save();
+      ctx.translate(0, -drumR - 4);
+      ctx.rotate(-m.pawlKick * 0.45);
+      ctx.fillStyle = m.pawlKick > 0.1 ? "#fde047" : "#5eead4";
+      ctx.beginPath();
+      ctx.moveTo(-6, -4);
+      ctx.lineTo(5, 2);
+      ctx.lineTo(-2, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
       ctx.rotate(m.visualAngle);
+
+      // Ratchet gear teeth around drum
+      ctx.fillStyle = m.hit ? "#38f2c8" : "#2b454b";
+      const teeth = 8;
+      for (let i = 0; i < teeth; i++) {
+        const a = (i * Math.PI * 2) / teeth;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(drumR - 1, -3);
+        ctx.lineTo(drumR + 4, 0);
+        ctx.lineTo(drumR - 1, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Capstan drum body
       ctx.fillStyle = m.hit ? "#0e2f2b" : "#101e22";
@@ -516,6 +552,8 @@
     const mirror = state.mirrors.find((m) => m.r === r && m.c === c);
     if (mirror) {
       mirror.rot = (mirror.rot + 1) % 2;
+      mirror.pawlKick = 1.0;
+      mirror.chainPull = 1.0;
       moves++;
       movesCount.textContent = String(moves);
     }
