@@ -3,6 +3,8 @@
   const ctx = canvas.getContext("2d");
 
   const levelBadge = document.getElementById("levelBadge");
+  const objectivesStat = document.getElementById("objectivesStat");
+  const progressStat = document.getElementById("progressStat");
   const movesCount = document.getElementById("movesCount");
   const hintText = document.getElementById("hintText");
   const btnPrev = document.getElementById("btnPrev");
@@ -593,7 +595,10 @@
     }
 
     const litCount = state.targets.filter((t) => t.lit).length;
-    const beamProgress = litCount / Math.max(1, state.targets.length);
+    const totalTargets = state.targets.length;
+    objectivesStat.innerHTML = `Crystals: <strong>${litCount}/${totalTargets}</strong>`;
+    progressStat.innerHTML = `Barge: <strong>${Math.round(state.barge.progress * 100)}%</strong>`;
+    const beamProgress = litCount / Math.max(1, totalTargets);
     const effectiveTarget = Math.max(state.barge.targetProgress, beamProgress);
 
     const bStart = cellCenter(state.barge.startR, state.barge.startC);
