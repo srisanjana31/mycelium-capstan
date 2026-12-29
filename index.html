@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mycelium Capstan — Bio-Mechanical Tension Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div>
+          <h1>MYCELIUM CAPSTAN</h1>
+          <p class="subtitle">Bio-Mechanical Hyphal Tension &amp; Capstan Physics Simulator</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">GRIPPING</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="viewport-card">
+        <canvas id="simCanvas" width="900" height="560"></canvas>
+
+        <div class="canvas-hud">
+          <div class="formula-badge">
+            <span class="formula-label">Capstan Equation</span>
+            <span class="formula-math">T<sub>max</sub> = T<sub>hold</sub> · e<sup>μθ</sup></span>
+          </div>
+          <div class="transport-controls">
+            <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
+            <button id="btnReset" class="btn btn-ghost" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel telemetry-panel">
+          <h2>Live Telemetry</h2>
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <span class="metric-label">Max Hold Capacity</span>
+              <strong class="metric-value" id="valMaxHold">0 N</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Mechanical Advantage</span>
+              <strong class="metric-value" id="valAdvantage">1.0×</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Wrap Angle (θ)</span>
+              <strong class="metric-value" id="valAngle">0.00 rad</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Drum Torque</span>
+              <strong class="metric-value" id="valTorque">0 N·m</strong>
+            </div>
+          </div>
+
+          <div class="load-meter">
+            <div class="load-meter-header">
+              <span>Load vs. Capacity</span>
+              <span id="valLoadRatio">0%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="loadMeterFill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel controls-panel">
+          <h2>Capstan Parameters</h2>
+
+          <div class="control-group">
+            <label for="sliderWraps">
+              <span>Hyphal Wraps (N)</span>
+              <span class="readout" id="outWraps">2.00 turns</span>
+            </label>
+            <input id="sliderWraps" type="range" min="0.5" max="5" step="0.25" value="2" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderFriction">
+              <span>Mycelium Friction (μ)</span>
+              <span class="readout" id="outFriction">0.32</span>
+            </label>
+            <input id="sliderFriction" type="range" min="0.1" max="0.6" step="0.01" value="0.32" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderHold">
+              <span>Hold Tension (T<sub>hold</sub>)</span>
+              <span class="readout" id="outHold">60 N</span>
+            </label>
+            <input id="sliderHold" type="range" min="10" max="200" step="5" value="60" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderLoad">
+              <span>Target Load (T<sub>load</sub>)</span>
+              <span class="readout" id="outLoad">1200 N</span>
+            </label>
+            <input id="sliderLoad" type="range" min="50" max="5000" step="25" value="1200" />
+          </div>
+
+          <div class="control-group">
+            <label for="sliderRpm">
+              <span>Capstan Speed (RPM)</span>
+              <span class="readout" id="outRpm">12 RPM</span>
+            </label>
+            <input id="sliderRpm" type="range" min="-30" max="30" step="1" value="12" />
+          </div>
+
+          <div class="presets">
+            <span class="presets-label">Presets</span>
+            <div class="preset-buttons">
+              <button class="btn btn-chip" data-preset="haul" type="button">Spore-Crate Haul</button>
+              <button class="btn btn-chip" data-preset="slip" type="button">Overload Slip</button>
+              <button class="btn btn-chip" data-preset="chitin" type="button">Chitinous Grip</button>
+              <button class="btn btn-chip" data-preset="freefall" type="button">Low-Wrap</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
