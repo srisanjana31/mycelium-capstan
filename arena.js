@@ -38,6 +38,28 @@
       ],
     },
     {
+      name: "Chamber 2: Currents & Timed Gates",
+      rows: 6,
+      cols: 8,
+      emitter: { r: 2, c: 0, dir: 1 },
+      barge: { startR: 5, startC: 1, endR: 5, endC: 6 },
+      currentStrength: 0.0006,
+      targets: [{ r: 4, c: 6 }],
+      walls: [
+        [1, 3], [2, 3], [3, 5],
+      ],
+      barriers: [
+        { r: 1, c: 4, color: "cyan" },
+        { r: 3, c: 6, color: "red" },
+      ],
+      deadEnds: [],
+      mirrors: [
+        { r: 2, c: 2, rot: 0 },
+        { r: 0, c: 2, rot: 0 },
+        { r: 0, c: 6, rot: 0 },
+      ],
+    },
+    {
       rows: 6,
       cols: 8,
       emitter: { r: 2, c: 0, dir: 1 },
