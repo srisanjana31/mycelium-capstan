@@ -131,6 +131,33 @@
         { r: 5, c: 5, rot: 0 },
       ],
     },
+    {
+      name: "Chamber 5: Tri-Phase Crucible",
+      rows: 7,
+      cols: 9,
+      emitter: { r: 3, c: 0, dir: 1 },
+      barge: { startR: 6, startC: 1, endR: 6, endC: 7 },
+      currentStrength: 0.001,
+      targets: [{ r: 0, c: 8 }, { r: 4, c: 8 }],
+      walls: [
+        [2, 3], [4, 3], [3, 5],
+      ],
+      barriers: [
+        { r: 3, c: 2, color: "red" },
+        { r: 0, c: 6, color: "amber" },
+        { r: 4, c: 6, color: "cyan" },
+      ],
+      deadEnds: [
+        { r: 6, c: 8 },
+        { r: 2, c: 7 },
+      ],
+      mirrors: [
+        { r: 3, c: 4, rot: 0 },
+        { r: 0, c: 4, rot: 0 },
+        { r: 4, c: 4, rot: 1 },
+        { r: 4, c: 7, rot: 0 },
+      ],
+    },
   ];
 
   let levelIdx = 0;
