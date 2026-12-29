@@ -73,6 +73,7 @@
   let state = null;
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
   let pulse = 0;
+  let hoverCell = { r: -1, c: -1 };
   let groves = [];
   let spores = [];
   let stalactites = [];
@@ -285,18 +286,38 @@
     const cs = layout.cellSize;
     const segments = traceBeam();
 
-    // Draw grid cells
+    // Draw structured outer board frame
+    const boardW = state.cols * cs;
+    const boardH = state.rows * cs;
+    ctx.save();
+    ctx.fillStyle = "rgba(6, 11, 14, 0.85)";
+    ctx.strokeStyle = "rgba(56, 242, 200, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(layout.offsetX - 8, layout.offsetY - 8, boardW + 16, boardH + 16, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw structured grid cells with clearly defined playable tiles
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
         const x = layout.offsetX + c * cs;
         const y = layout.offsetY + r * cs;
         const isWall = state.walls.has(`${r},${c}`);
+        const isMirror = state.mirrors.some((m) => m.r === r && m.c === c);
+        const isHovered = hoverCell.r === r && hoverCell.c === c && isMirror && !won;
 
-        ctx.fillStyle = isWall ? "#0b1114" : "#0e171b";
-        ctx.strokeStyle = "rgba(56, 242, 200, 0.1)";
-        ctx.lineWidth = 1;
+        // Base tile
+        ctx.fillStyle = isWall ? "#090e11" : isMirror ? "#132227" : "#0c1418";
+        ctx.strokeStyle = isHovered
+          ? "#38f2c8"
+          : isMirror
+            ? "rgba(56, 242, 200, 0.45)"
+            : "rgba(56, 242, 200, 0.12)";
+        ctx.lineWidth = isHovered ? 2 : isMirror ? 1.5 : 1;
         ctx.beginPath();
-        ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, 8);
+        ctx.roundRect(x + 3, y + 3, cs - 6, cs - 6, 8);
         ctx.fill();
         ctx.stroke();
 
@@ -305,6 +326,20 @@
           ctx.beginPath();
           ctx.roundRect(x + 10, y + 10, cs - 20, cs - 20, 4);
           ctx.fill();
+        } else if (isMirror) {
+          // Corner brackets to clearly mark playable/rotatable tiles
+          const b = 7;
+          const pad = 7;
+          ctx.strokeStyle = isHovered ? "#a7f3d0" : "rgba(56, 242, 200, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x + pad, y + pad + b);
+          ctx.lineTo(x + pad, y + pad);
+          ctx.lineTo(x + pad + b, y + pad);
+          ctx.moveTo(x + cs - pad - b, y + cs - pad);
+          ctx.lineTo(x + cs - pad, y + cs - pad);
+          ctx.lineTo(x + cs - pad, y + cs - pad - b);
+          ctx.stroke();
         }
       }
     }
@@ -365,6 +400,18 @@
       ctx.restore();
     });
   }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    hoverCell.c = Math.floor((x - layout.offsetX) / layout.cellSize);
+    hoverCell.r = Math.floor((y - layout.offsetY) / layout.cellSize);
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    hoverCell = { r: -1, c: -1 };
+  });
 
   canvas.addEventListener("click", (e) => {
     if (won) return;
