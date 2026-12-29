@@ -24,6 +24,7 @@
       rows: 6,
       cols: 8,
       emitter: { r: 2, c: 0, dir: 1 },
+      barge: { startR: 5, startC: 1, endR: 5, endC: 6 },
       targets: [{ r: 4, c: 6 }],
       walls: [
         [1, 3], [2, 3], [3, 5], [4, 2],
@@ -38,6 +39,7 @@
       rows: 6,
       cols: 8,
       emitter: { r: 5, c: 1, dir: 0 },
+      barge: { startR: 0, startC: 0, endR: 0, endC: 6 },
       targets: [{ r: 1, c: 6 }, { r: 4, c: 6 }],
       walls: [
         [2, 2], [3, 2], [2, 4], [3, 4],
@@ -53,6 +55,7 @@
       rows: 7,
       cols: 9,
       emitter: { r: 3, c: 0, dir: 1 },
+      barge: { startR: 6, startC: 1, endR: 6, endC: 7 },
       targets: [{ r: 1, c: 7 }, { r: 5, c: 7 }],
       walls: [
         [2, 4], [3, 4], [4, 4], [1, 2], [5, 2],
@@ -119,6 +122,7 @@
       emitter: { ...src.emitter },
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
+      barge: { ...src.barge, progress: 0 },
       mirrors: src.mirrors.map((m) => ({
         ...m,
         visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
@@ -386,6 +390,52 @@
         }
       }
     }
+
+    // Update and draw heavy barge haulage
+    const litCount = state.targets.filter((t) => t.lit).length;
+    const targetProgress = litCount / Math.max(1, state.targets.length);
+    state.barge.progress += (targetProgress - state.barge.progress) * 0.05;
+
+    const bStart = cellCenter(state.barge.startR, state.barge.startC);
+    const bEnd = cellCenter(state.barge.endR, state.barge.endC);
+    const bx = bStart.x + (bEnd.x - bStart.x) * state.barge.progress;
+    const by = bStart.y + (bEnd.y - bStart.y) * state.barge.progress;
+
+    // Haulage track & cable
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 242, 200, 0.16)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(bStart.x, bStart.y);
+    ctx.lineTo(bEnd.x, bEnd.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = won ? "#fde047" : "#5eead4";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bEnd.x, bEnd.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Heavy Spore-Barge hull
+    const bw = cs * 0.72;
+    const bh = cs * 0.46;
+    ctx.fillStyle = won ? "#1f2e16" : "#152228";
+    ctx.strokeStyle = won ? "#fde047" : "#38f2c8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Barge cargo glow
+    ctx.fillStyle = won ? "#fde047" : "#22d3ee";
+    ctx.beginPath();
+    ctx.arc(bx, by, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     // Draw beam
     ctx.save();
