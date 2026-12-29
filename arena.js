@@ -2,6 +2,47 @@
   const canvas = document.getElementById("arenaCanvas");
   const ctx = canvas.getContext("2d");
 
+  // Procedural Web Audio API sound effects
+  let audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "ratchet") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === "win") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.setValueAtTime(440, now + 0.1);
+        osc.frequency.setValueAtTime(660, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === "fail") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+    } catch (_) {}
+  }
+
   const levelBadge = document.getElementById("levelBadge");
   const objectivesStat = document.getElementById("objectivesStat");
   const progressStat = document.getElementById("progressStat");
@@ -441,6 +482,7 @@
         highestUnlockedIdx = levelIdx + 1;
       }
       updateNavButtons();
+      playSound("win");
       setGameState(levelIdx === LEVELS.length - 1 ? "victory" : "level_complete");
     } else if (allLit && !bargeDocked && !won) {
       hintText.textContent = "Crystals lit! Ratchet beam-engaged capstans to haul the barge to the dock.";
@@ -675,6 +717,7 @@
 
     state.barge.blocked = hitWall || hitDeadEnd || hitClosedBarrier;
     if (hitDeadEnd && gameState === "playing") {
+      playSound("fail");
       setGameState("failed");
     }
     if (!state.barge.blocked) {
@@ -721,6 +764,21 @@
     ctx.lineTo(bEnd.x, bEnd.y);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // Barge wake ripples when moving
+    if (Math.abs(effectiveTarget - state.barge.progress) > 0.01 && !state.barge.blocked) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 242, 200, 0.35)";
+      ctx.lineWidth = 1.5;
+      for (let i = 1; i <= 2; i++) {
+        const rOff = ((pulse * 8 + i * 10) % 22);
+        ctx.globalAlpha = Math.max(0, 1 - rOff / 22) * 0.5;
+        ctx.beginPath();
+        ctx.arc(bx - 12, by, 8 + rOff, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Heavy Spore-Barge hull (flashes red on collision)
     const bw = cs * 0.72;
@@ -971,6 +1029,7 @@
 
   function ratchetMirror(mirror) {
     if (!mirror || won) return;
+    playSound("ratchet");
     mirror.rot = (mirror.rot + 1) % 2;
     mirror.pawlKick = 1.0;
     mirror.chainPull = 1.0;
