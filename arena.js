@@ -695,8 +695,17 @@
 
     const litCount = state.targets.filter((t) => t.lit).length;
     const totalTargets = state.targets.length;
-    objectivesStat.innerHTML = `Crystals: <strong>${litCount}/${totalTargets}</strong>`;
-    progressStat.innerHTML = `Barge: <strong>${Math.round(state.barge.progress * 100)}%</strong>`;
+    const pct = Math.round(state.barge.progress * 100);
+    const objText = `${litCount}/${totalTargets}`;
+    const progText = `${pct}%`;
+    if (objectivesStat.dataset.val !== objText) {
+      objectivesStat.dataset.val = objText;
+      objectivesStat.innerHTML = `Crystals: <strong>${objText}</strong>`;
+    }
+    if (progressStat.dataset.val !== progText) {
+      progressStat.dataset.val = progText;
+      progressStat.innerHTML = `Barge: <strong>${progText}</strong>`;
+    }
     const beamProgress = litCount / Math.max(1, totalTargets);
     const effectiveTarget = Math.max(state.barge.targetProgress, beamProgress);
 
