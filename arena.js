@@ -457,12 +457,35 @@
     const litCount = state.targets.filter((t) => t.lit).length;
     const beamProgress = litCount / Math.max(1, state.targets.length);
     const effectiveTarget = Math.max(state.barge.targetProgress, beamProgress);
-    state.barge.progress += (effectiveTarget - state.barge.progress) * 0.08;
 
     const bStart = cellCenter(state.barge.startR, state.barge.startC);
     const bEnd = cellCenter(state.barge.endR, state.barge.endC);
+
+    // Proposed next barge position for collision detection
+    const nextProgress = state.barge.progress + (effectiveTarget - state.barge.progress) * 0.08;
+    const nextBx = bStart.x + (bEnd.x - bStart.x) * nextProgress;
+    const nextBy = bStart.y + (bEnd.y - bStart.y) * nextProgress;
+    const nextBr = Math.floor((nextBy - layout.offsetY) / cs);
+    const nextBc = Math.floor((nextBx - layout.offsetX) / cs);
+
+    // Collision detection: Barge vs. Walls, Dead-Ends, and Closed Barriers
+    const hitWall = state.walls.has(`${nextBr},${nextBc}`);
+    const hitDeadEnd = state.deadEnds.some((d) => d.r === nextBr && d.c === nextBc);
+    const hitClosedBarrier = state.barriers.some((b) => !b.open && b.r === nextBr && b.c === nextBc);
+
+    state.barge.blocked = hitWall || hitDeadEnd || hitClosedBarrier;
+    if (!state.barge.blocked) {
+      state.barge.progress = nextProgress;
+    }
+
     const bx = bStart.x + (bEnd.x - bStart.x) * state.barge.progress;
     const by = bStart.y + (bEnd.y - bStart.y) * state.barge.progress;
+
+    // Collision detection: Barge vs. Anchor Chains
+    state.barge.chainContact = state.mirrors.some((m) => {
+      const mp = cellCenter(m.r, m.c);
+      return Math.hypot(bx - mp.x, by - mp.y) < cs * 0.75;
+    });
 
     // Animated shifting current flow along the canal
     ctx.save();
@@ -496,12 +519,12 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Heavy Spore-Barge hull
+    // Heavy Spore-Barge hull (flashes red on collision)
     const bw = cs * 0.72;
     const bh = cs * 0.46;
-    ctx.fillStyle = won ? "#1f2e16" : "#152228";
-    ctx.strokeStyle = won ? "#fde047" : "#38f2c8";
-    ctx.lineWidth = 2;
+    ctx.fillStyle = state.barge.blocked ? "#2c1215" : won ? "#1f2e16" : "#152228";
+    ctx.strokeStyle = state.barge.blocked ? "#ef4444" : won ? "#fde047" : "#38f2c8";
+    ctx.lineWidth = state.barge.blocked ? 2.8 : 2;
     ctx.beginPath();
     ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 7);
     ctx.fill();
