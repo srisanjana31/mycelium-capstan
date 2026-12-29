@@ -33,6 +33,9 @@
       barriers: [
         { r: 1, c: 6, color: "cyan" },
       ],
+      deadEnds: [
+        { r: 5, c: 7 },
+      ],
       mirrors: [
         { r: 2, c: 2, rot: 0 },
         { r: 0, c: 2, rot: 0 },
@@ -52,6 +55,9 @@
       barriers: [
         { r: 1, c: 5, color: "amber" },
         { r: 4, c: 4, color: "red" },
+      ],
+      deadEnds: [
+        { r: 0, c: 7 },
       ],
       mirrors: [
         { r: 1, c: 1, rot: 1 },
@@ -74,6 +80,9 @@
         { r: 1, c: 6, color: "red" },
         { r: 3, c: 6, color: "amber" },
         { r: 5, c: 6, color: "cyan" },
+      ],
+      deadEnds: [
+        { r: 6, c: 8 },
       ],
       mirrors: [
         { r: 3, c: 3, rot: 0 },
@@ -141,6 +150,7 @@
       targets: src.targets.map((t) => ({ ...t, lit: false })),
       walls: new Set(src.walls.map(([r, c]) => `${r},${c}`)),
       barriers: (src.barriers || []).map((b) => ({ ...b, open: false })),
+      deadEnds: (src.deadEnds || []).map((d) => ({ ...d })),
       barge: { ...src.barge, progress: 0, targetProgress: 0 },
       currentStrength: src.currentStrength || 0.0005,
       mirrors: src.mirrors.map((m) => ({
@@ -202,6 +212,10 @@
       segments.push({ r1: r, c1: c, r2: nr, c2: nc });
 
       if (state.walls.has(`${nr},${nc}`)) {
+        break;
+      }
+
+      if (state.deadEnds.some((d) => d.r === nr && d.c === nc)) {
         break;
       }
 
@@ -499,6 +513,29 @@
     ctx.arc(bx, by, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    // Draw dormant spore dead-ends blocking incorrect barge paths
+    state.deadEnds.forEach((d) => {
+      const p = cellCenter(d.r, d.c);
+      ctx.save();
+      ctx.fillStyle = "#1f1629";
+      ctx.strokeStyle = "#6b4c8c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, cs * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Dormant spore cluster dots
+      ctx.fillStyle = "#9370b8";
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + 0.4;
+        ctx.beginPath();
+        ctx.arc(p.x + Math.cos(a) * cs * 0.14, p.y + Math.sin(a) * cs * 0.14, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
 
     // Draw color-coded barriers (red, amber, cyan)
     const BARRIER_COLORS = {
