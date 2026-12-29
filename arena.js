@@ -224,6 +224,7 @@
 
   let levelIdx = 0;
   let moves = 0;
+  let totalMoves = 0;
   let won = false;
   let state = null;
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
@@ -295,7 +296,7 @@
     selectedMirrorIdx = 0;
     const badgeLabel = src.name ? src.name : `Chamber ${levelIdx + 1} / ${LEVELS.length}`;
     levelBadge.textContent = badgeLabel;
-    movesCount.textContent = "0";
+    movesCount.textContent = `${moves} (Total: ${totalMoves})`;
     hintText.textContent =
       levelIdx === 0
         ? "Tutorial: Click the capstan (or press Space) to align the beam with the amber crystal and haul the barge."
@@ -913,7 +914,8 @@
       state.barge.targetProgress = Math.min(1, state.barge.targetProgress + 0.25);
     }
     moves++;
-    movesCount.textContent = String(moves);
+    totalMoves++;
+    movesCount.textContent = `${moves} (Total: ${totalMoves})`;
   }
 
   canvas.addEventListener("click", (e) => {
