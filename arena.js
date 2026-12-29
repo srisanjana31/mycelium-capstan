@@ -245,9 +245,12 @@
     }
 
     const allLit = state.targets.every((t) => t.lit);
-    if (allLit && !won) {
+    const bargeDocked = state.barge.progress >= 0.95 && !state.barge.blocked;
+    if (allLit && bargeDocked && !won) {
       won = true;
-      hintText.textContent = "Chamber Awakened! Click 'Next' to descend deeper.";
+      hintText.textContent = "Chamber Awakened! Barge docked & crystals lit. Click 'Next' to descend.";
+    } else if (allLit && !bargeDocked && !won) {
+      hintText.textContent = "Crystals lit! Ratchet beam-engaged capstans to haul the barge to the dock.";
     }
     return segments;
   }
@@ -771,8 +774,10 @@
     mirror.rot = (mirror.rot + 1) % 2;
     mirror.pawlKick = 1.0;
     mirror.chainPull = 1.0;
-    // Anchor chain interaction hauls the heavy barge forward
-    state.barge.targetProgress = Math.min(1, state.barge.targetProgress + 0.2);
+    // Chain connection rule: only beam-engaged capstans transmit haulage tension to the barge
+    if (mirror.hit) {
+      state.barge.targetProgress = Math.min(1, state.barge.targetProgress + 0.25);
+    }
     moves++;
     movesCount.textContent = String(moves);
   }
