@@ -158,6 +158,35 @@
         { r: 4, c: 7, rot: 0 },
       ],
     },
+    {
+      name: "Chamber 6: Tangled Nexus",
+      rows: 8,
+      cols: 10,
+      emitter: { r: 4, c: 0, dir: 1 },
+      barge: { startR: 7, startC: 1, endR: 7, endC: 8 },
+      currentStrength: 0.0014,
+      targets: [{ r: 1, c: 9 }, { r: 4, c: 9 }, { r: 6, c: 9 }],
+      walls: [
+        [2, 2], [3, 2], [5, 2], [2, 6], [5, 6], [3, 8],
+      ],
+      barriers: [
+        { r: 4, c: 3, color: "red" },
+        { r: 1, c: 7, color: "amber" },
+        { r: 6, c: 7, color: "cyan" },
+      ],
+      deadEnds: [
+        { r: 7, c: 9 },
+        { r: 0, c: 5 },
+      ],
+      mirrors: [
+        { r: 4, c: 4, rot: 0 },
+        { r: 1, c: 4, rot: 1 },
+        { r: 1, c: 8, rot: 0 },
+        { r: 6, c: 4, rot: 0 },
+        { r: 6, c: 8, rot: 1 },
+        { r: 4, c: 7, rot: 0 },
+      ],
+    },
   ];
 
   let levelIdx = 0;
