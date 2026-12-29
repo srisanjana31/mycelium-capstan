@@ -21,6 +21,23 @@
   // '.' empty, '#' wall, 'E' emitter (dir), 'T' target, 'M' mirror (rot 0: '/', rot 1: '\')
   const LEVELS = [
     {
+      name: "Tutorial: Capstan & Chain",
+      rows: 5,
+      cols: 7,
+      emitter: { r: 2, c: 0, dir: 1 },
+      barge: { startR: 4, startC: 1, endR: 4, endC: 5 },
+      currentStrength: 0,
+      targets: [{ r: 0, c: 3 }],
+      walls: [
+        [1, 1], [3, 1],
+      ],
+      barriers: [],
+      deadEnds: [],
+      mirrors: [
+        { r: 2, c: 3, rot: 1 },
+      ],
+    },
+    {
       rows: 6,
       cols: 8,
       emitter: { r: 2, c: 0, dir: 1 },
@@ -164,9 +181,13 @@
     moves = 0;
     won = false;
     selectedMirrorIdx = 0;
-    levelBadge.textContent = `Chamber ${levelIdx + 1} / ${LEVELS.length}`;
+    const badgeLabel = src.name ? src.name : `Chamber ${levelIdx + 1} / ${LEVELS.length}`;
+    levelBadge.textContent = badgeLabel;
     movesCount.textContent = "0";
-    hintText.textContent = "Click or use Arrows/WASD + Space to ratchet capstans (R: Reset, N/P: Chamber).";
+    hintText.textContent =
+      levelIdx === 0
+        ? "Tutorial: Click the capstan (or press Space) to align the beam with the amber crystal and haul the barge."
+        : "Click or use Arrows/WASD + Space to ratchet capstans (R: Reset, N/P: Chamber).";
     resizeCanvas();
   }
 
