@@ -284,6 +284,39 @@
     });
   }
 
+  function drawAnchorChain(x1, y1, x2, y2, isLit) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    const linkStep = 9;
+    const count = Math.max(2, Math.floor(dist / linkStep));
+
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    for (let i = 0; i <= count; i++) {
+      const lx = (i / count) * dist;
+      ctx.strokeStyle = isLit ? "#5eead4" : "#3a4f54";
+      ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.4;
+      ctx.beginPath();
+      ctx.ellipse(lx, 0, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Anchor ring at the wall/border end
+    ctx.fillStyle = "#0e171b";
+    ctx.strokeStyle = isLit ? "#38f2c8" : "#4b6369";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(dist, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function draw() {
     const rect = canvas.getBoundingClientRect();
     ctx.clearRect(0, 0, rect.width, rect.height);
@@ -387,6 +420,25 @@
       ctx.arc(p.x, p.y, cs * 0.24 + (t.lit ? Math.sin(pulse) * 2 : 0), 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    });
+
+    // Draw anchor chains connecting each capstan to the nearest board edge
+    state.mirrors.forEach((m) => {
+      const p = cellCenter(m.r, m.c);
+      const boardLeft = layout.offsetX;
+      const boardRight = layout.offsetX + state.cols * cs;
+      const boardTop = layout.offsetY;
+      const boardBottom = layout.offsetY + state.rows * cs;
+
+      const dists = [
+        { x: p.x, y: boardTop, d: p.y - boardTop },
+        { x: boardRight, y: p.y, d: boardRight - p.x },
+        { x: p.x, y: boardBottom, d: boardBottom - p.y },
+        { x: boardLeft, y: p.y, d: p.x - boardLeft },
+      ];
+      dists.sort((a, b) => a.d - b.d);
+      const anchor = dists[0];
+      drawAnchorChain(p.x, p.y, anchor.x, anchor.y, m.hit);
     });
 
     // Draw interactive hyphae-network capstans
