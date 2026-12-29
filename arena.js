@@ -998,6 +998,12 @@
     }
   });
 
+  function instantRestart() {
+    phaseTime = 0;
+    loadLevel(levelIdx);
+    setGameState("playing");
+  }
+
   window.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
     if (key === "arrowright" || key === "arrowdown" || key === "d" || key === "s" || key === "tab") {
@@ -1010,7 +1016,7 @@
       e.preventDefault();
       ratchetMirror(state.mirrors[selectedMirrorIdx]);
     } else if (key === "r") {
-      loadLevel(levelIdx);
+      instantRestart();
     } else if (key === "n") {
       loadLevel(levelIdx + 1);
     } else if (key === "p") {
@@ -1049,7 +1055,7 @@
 
   btnPrev.addEventListener("click", () => loadLevel(levelIdx - 1));
   btnNext.addEventListener("click", () => loadLevel(levelIdx + 1));
-  btnReset.addEventListener("click", () => loadLevel(levelIdx));
+  btnReset.addEventListener("click", instantRestart);
   window.addEventListener("resize", resizeCanvas);
 
   let lastTime = performance.now();
