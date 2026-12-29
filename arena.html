@@ -18,12 +18,24 @@
         <span class="hud-stat" id="progressStat">Barge: <strong>0%</strong></span>
         <span class="hud-stat">Moves: <strong id="movesCount">0</strong></span>
         <button id="btnPrev" class="hud-btn" type="button">Prev</button>
+        <button id="btnPause" class="hud-btn" type="button">Pause</button>
         <button id="btnReset" class="hud-btn" type="button">Reset</button>
         <button id="btnNext" class="hud-btn" type="button">Next</button>
       </div>
     </header>
 
     <canvas id="arenaCanvas"></canvas>
+
+    <div id="stateOverlay" class="state-overlay">
+      <div class="overlay-card">
+        <h2 id="overlayTitle">SPORE-BEAM ARENA</h2>
+        <p id="overlayDesc">Align hyphae-network capstans, time the cycling barriers, and haul the heavy barge to the dock.</p>
+        <div class="overlay-actions">
+          <button id="btnOverlayPrimary" class="overlay-btn primary" type="button">Start Expedition</button>
+          <button id="btnOverlaySecondary" class="overlay-btn hidden" type="button">Retry Chamber</button>
+        </div>
+      </div>
+    </div>
 
     <footer class="arena-footer">
       <span id="hintText">Click any deflector prism to rotate 90° and route the beam to all amber crystals.</span>

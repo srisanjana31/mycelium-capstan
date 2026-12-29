@@ -8,8 +8,14 @@
   const movesCount = document.getElementById("movesCount");
   const hintText = document.getElementById("hintText");
   const btnPrev = document.getElementById("btnPrev");
+  const btnPause = document.getElementById("btnPause");
   const btnReset = document.getElementById("btnReset");
   const btnNext = document.getElementById("btnNext");
+  const stateOverlay = document.getElementById("stateOverlay");
+  const overlayTitle = document.getElementById("overlayTitle");
+  const overlayDesc = document.getElementById("overlayDesc");
+  const btnOverlayPrimary = document.getElementById("btnOverlayPrimary");
+  const btnOverlaySecondary = document.getElementById("btnOverlaySecondary");
 
   // Directions: 0=Up, 1=Right, 2=Down, 3=Left
   const DIRS = [
@@ -228,6 +234,7 @@
   let highestUnlockedIdx = 0;
   let moves = 0;
   let totalMoves = 0;
+  let gameState = "start"; // "start" | "playing" | "paused" | "level_complete" | "victory" | "failed"
   let won = false;
   let state = null;
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
@@ -270,6 +277,42 @@
       len: 14 + (i % 4) * 10,
       w: 10 + (i % 3) * 5,
     }));
+  }
+
+  function setGameState(nextState) {
+    gameState = nextState;
+    btnPause.textContent = gameState === "paused" ? "Resume" : "Pause";
+    btnOverlaySecondary.classList.add("hidden");
+
+    if (gameState === "playing") {
+      stateOverlay.classList.add("hidden");
+      return;
+    }
+
+    stateOverlay.classList.remove("hidden");
+    if (gameState === "start") {
+      overlayTitle.textContent = "SPORE-BEAM ARENA";
+      overlayDesc.textContent = "Align hyphae-network capstans, time the cycling barriers, and haul the heavy barge to the dock.";
+      btnOverlayPrimary.textContent = "Start Expedition";
+    } else if (gameState === "paused") {
+      overlayTitle.textContent = "CHAMBER PAUSED";
+      overlayDesc.textContent = "The subterranean currents are held in stasis.";
+      btnOverlayPrimary.textContent = "Resume";
+      btnOverlaySecondary.textContent = "Retry Chamber";
+      btnOverlaySecondary.classList.remove("hidden");
+    } else if (gameState === "level_complete") {
+      overlayTitle.textContent = "CHAMBER AWAKENED";
+      overlayDesc.textContent = `Crystals lit and barge docked in ${moves} moves!`;
+      btnOverlayPrimary.textContent = "Next Chamber";
+    } else if (gameState === "victory") {
+      overlayTitle.textContent = "ABYSSAL DOCK MASTERED";
+      overlayDesc.textContent = `All chambers awakened in ${totalMoves} total moves!`;
+      btnOverlayPrimary.textContent = "Play Again";
+    } else if (gameState === "failed") {
+      overlayTitle.textContent = "BARGE LOST";
+      overlayDesc.textContent = "The heavy barge collided with a dormant spore dead-end.";
+      btnOverlayPrimary.textContent = "Retry Chamber";
+    }
   }
 
   function updateNavButtons() {
@@ -398,10 +441,7 @@
         highestUnlockedIdx = levelIdx + 1;
       }
       updateNavButtons();
-      hintText.textContent =
-        levelIdx === LEVELS.length - 1
-          ? "All Chambers Awakened! You have mastered the Abyssal Dock."
-          : "Chamber Awakened! Next chamber unlocked — click 'Next' or press N to descend.";
+      setGameState(levelIdx === LEVELS.length - 1 ? "victory" : "level_complete");
     } else if (allLit && !bargeDocked && !won) {
       hintText.textContent = "Crystals lit! Ratchet beam-engaged capstans to haul the barge to the dock.";
     }
@@ -634,6 +674,9 @@
     const hitClosedBarrier = state.barriers.some((b) => !b.open && b.r === nextBr && b.c === nextBc);
 
     state.barge.blocked = hitWall || hitDeadEnd || hitClosedBarrier;
+    if (hitDeadEnd && gameState === "playing") {
+      setGameState("failed");
+    }
     if (!state.barge.blocked) {
       state.barge.progress = nextProgress;
     }
@@ -972,7 +1015,36 @@
       loadLevel(levelIdx + 1);
     } else if (key === "p") {
       loadLevel(levelIdx - 1);
+    } else if (key === "escape") {
+      if (gameState === "playing") setGameState("paused");
+      else if (gameState === "paused") setGameState("playing");
     }
+  });
+
+  btnPause.addEventListener("click", () => {
+    if (gameState === "playing") setGameState("paused");
+    else if (gameState === "paused") setGameState("playing");
+  });
+
+  btnOverlayPrimary.addEventListener("click", () => {
+    if (gameState === "start" || gameState === "paused") {
+      setGameState("playing");
+    } else if (gameState === "level_complete") {
+      loadLevel(levelIdx + 1);
+      setGameState("playing");
+    } else if (gameState === "victory") {
+      totalMoves = 0;
+      loadLevel(0);
+      setGameState("playing");
+    } else if (gameState === "failed") {
+      loadLevel(levelIdx);
+      setGameState("playing");
+    }
+  });
+
+  btnOverlaySecondary.addEventListener("click", () => {
+    loadLevel(levelIdx);
+    setGameState("playing");
   });
 
   btnPrev.addEventListener("click", () => loadLevel(levelIdx - 1));
@@ -984,12 +1056,15 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
-    pulse += 0.08;
-    phaseTime += dt;
+    if (gameState === "playing") {
+      pulse += 0.08;
+      phaseTime += dt;
+    }
     draw();
     requestAnimationFrame(loop);
   }
 
   loadLevel(0);
+  setGameState("start");
   requestAnimationFrame(loop);
 })();
