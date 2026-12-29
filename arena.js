@@ -74,6 +74,7 @@
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
   let pulse = 0;
   let hoverCell = { r: -1, c: -1 };
+  let selectedMirrorIdx = 0;
   let groves = [];
   let spores = [];
   let stalactites = [];
@@ -128,9 +129,10 @@
     };
     moves = 0;
     won = false;
+    selectedMirrorIdx = 0;
     levelBadge.textContent = `Chamber ${levelIdx + 1} / ${LEVELS.length}`;
     movesCount.textContent = "0";
-    hintText.textContent = "Click any deflector prism to rotate 90° and route the beam to all amber crystals.";
+    hintText.textContent = "Click or use Arrows/WASD + Space to ratchet capstans (R: Reset, N/P: Chamber).";
     resizeCanvas();
   }
 
@@ -444,7 +446,7 @@
     });
 
     // Draw interactive hyphae-network capstans
-    state.mirrors.forEach((m) => {
+    state.mirrors.forEach((m, idx) => {
       const p = cellCenter(m.r, m.c);
       const targetAngle = m.rot === 0 ? -Math.PI / 4 : Math.PI / 4;
       m.visualAngle += (targetAngle - m.visualAngle) * 0.25;
@@ -455,6 +457,18 @@
 
       const drumR = cs * 0.34;
       const len = cs * 0.28;
+
+      // Keyboard focus ring
+      if (idx === selectedMirrorIdx && !won) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, drumR + 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -541,6 +555,15 @@
     hoverCell = { r: -1, c: -1 };
   });
 
+  function ratchetMirror(mirror) {
+    if (!mirror || won) return;
+    mirror.rot = (mirror.rot + 1) % 2;
+    mirror.pawlKick = 1.0;
+    mirror.chainPull = 1.0;
+    moves++;
+    movesCount.textContent = String(moves);
+  }
+
   canvas.addEventListener("click", (e) => {
     if (won) return;
     const rect = canvas.getBoundingClientRect();
@@ -549,13 +572,30 @@
     const c = Math.floor((x - layout.offsetX) / layout.cellSize);
     const r = Math.floor((y - layout.offsetY) / layout.cellSize);
 
-    const mirror = state.mirrors.find((m) => m.r === r && m.c === c);
-    if (mirror) {
-      mirror.rot = (mirror.rot + 1) % 2;
-      mirror.pawlKick = 1.0;
-      mirror.chainPull = 1.0;
-      moves++;
-      movesCount.textContent = String(moves);
+    const idx = state.mirrors.findIndex((m) => m.r === r && m.c === c);
+    if (idx !== -1) {
+      selectedMirrorIdx = idx;
+      ratchetMirror(state.mirrors[idx]);
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "arrowright" || key === "arrowdown" || key === "d" || key === "s" || key === "tab") {
+      e.preventDefault();
+      selectedMirrorIdx = (selectedMirrorIdx + 1) % state.mirrors.length;
+    } else if (key === "arrowleft" || key === "arrowup" || key === "a" || key === "w") {
+      e.preventDefault();
+      selectedMirrorIdx = (selectedMirrorIdx - 1 + state.mirrors.length) % state.mirrors.length;
+    } else if (key === " " || key === "enter" || key === "e") {
+      e.preventDefault();
+      ratchetMirror(state.mirrors[selectedMirrorIdx]);
+    } else if (key === "r") {
+      loadLevel(levelIdx);
+    } else if (key === "n") {
+      loadLevel(levelIdx + 1);
+    } else if (key === "p") {
+      loadLevel(levelIdx - 1);
     }
   });
 
