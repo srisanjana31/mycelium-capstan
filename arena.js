@@ -91,6 +91,9 @@
   let state = null;
   let layout = { cellSize: 60, offsetX: 0, offsetY: 0 };
   let pulse = 0;
+  let phaseTime = 0;
+  const PHASE_DURATION = 3.5; // seconds per barrier phase
+  const PHASE_ORDER = ["red", "amber", "cyan"];
   let hoverCell = { r: -1, c: -1 };
   let selectedMirrorIdx = 0;
   let groves = [];
@@ -352,12 +355,20 @@
     ctx.clearRect(0, 0, rect.width, rect.height);
     drawSubterraneanDecorations(rect.width, rect.height);
 
-    // Update barrier states (red: barge >= 20%, amber: barge >= 50%, cyan: forward current)
+    // Update cycling barrier phases (Red -> Amber -> Cyan)
+    const activePhaseIdx = Math.floor(phaseTime / PHASE_DURATION) % PHASE_ORDER.length;
+    const activePhaseColor = PHASE_ORDER[activePhaseIdx];
+    const phaseProgress = (phaseTime % PHASE_DURATION) / PHASE_DURATION;
     const currentWave = Math.sin(pulse * 0.25);
+
     state.barriers.forEach((b) => {
-      if (b.color === "red") b.open = state.barge.progress >= 0.2;
-      else if (b.color === "amber") b.open = state.barge.progress >= 0.5;
-      else if (b.color === "cyan") b.open = currentWave >= 0;
+      const isPhaseOpen = b.color === activePhaseColor;
+      const isBargeOverride =
+        (b.color === "red" && state.barge.progress >= 0.25) ||
+        (b.color === "amber" && state.barge.progress >= 0.6) ||
+        (b.color === "cyan" && currentWave >= 0.5);
+      b.open = isPhaseOpen || isBargeOverride;
+      b.phaseProgress = isPhaseOpen ? phaseProgress : 0;
     });
 
     const cs = layout.cellSize;
@@ -516,6 +527,12 @@
         ctx.lineTo(x + cs - 14, y + cs - 14);
         ctx.moveTo(x + cs - 14, y + 14);
         ctx.lineTo(x + 14, y + cs - 14);
+        ctx.stroke();
+      } else if (b.phaseProgress > 0) {
+        // Phase countdown arc
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc(x + cs / 2, y + cs / 2, cs * 0.22, -Math.PI / 2, -Math.PI / 2 + (1 - b.phaseProgress) * Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -740,8 +757,12 @@
   btnReset.addEventListener("click", () => loadLevel(levelIdx));
   window.addEventListener("resize", resizeCanvas);
 
-  function loop() {
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
     pulse += 0.08;
+    phaseTime += dt;
     draw();
     requestAnimationFrame(loop);
   }
