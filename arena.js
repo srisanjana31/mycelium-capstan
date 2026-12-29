@@ -187,6 +187,35 @@
         { r: 4, c: 7, rot: 0 },
       ],
     },
+    {
+      name: "Final Chamber: The Abyssal Dock",
+      rows: 8,
+      cols: 10,
+      phaseDuration: 2.2,
+      emitter: { r: 3, c: 0, dir: 1 },
+      barge: { startR: 7, startC: 1, endR: 7, endC: 8 },
+      currentStrength: 0.0018,
+      targets: [{ r: 1, c: 9 }, { r: 6, c: 9 }],
+      walls: [
+        [2, 3], [4, 3], [2, 6], [5, 6], [3, 8],
+      ],
+      barriers: [
+        { r: 3, c: 2, color: "red" },
+        { r: 1, c: 7, color: "amber" },
+        { r: 6, c: 7, color: "cyan" },
+      ],
+      deadEnds: [
+        { r: 7, c: 9 },
+        { r: 3, c: 9 },
+      ],
+      mirrors: [
+        { r: 3, c: 4, rot: 0 },
+        { r: 1, c: 4, rot: 0 },
+        { r: 1, c: 8, rot: 1 },
+        { r: 6, c: 4, rot: 1 },
+        { r: 6, c: 8, rot: 0 },
+      ],
+    },
   ];
 
   let levelIdx = 0;
@@ -248,6 +277,7 @@
       deadEnds: (src.deadEnds || []).map((d) => ({ ...d })),
       barge: { ...src.barge, progress: 0, targetProgress: 0 },
       currentStrength: src.currentStrength || 0.0005,
+      phaseDuration: src.phaseDuration || PHASE_DURATION,
       mirrors: src.mirrors.map((m) => ({
         ...m,
         visualAngle: m.rot === 0 ? -Math.PI / 4 : Math.PI / 4,
@@ -472,9 +502,10 @@
     drawSubterraneanDecorations(rect.width, rect.height);
 
     // Update cycling barrier phases (Red -> Amber -> Cyan)
-    const activePhaseIdx = Math.floor(phaseTime / PHASE_DURATION) % PHASE_ORDER.length;
+    const dur = state.phaseDuration || PHASE_DURATION;
+    const activePhaseIdx = Math.floor(phaseTime / dur) % PHASE_ORDER.length;
     const activePhaseColor = PHASE_ORDER[activePhaseIdx];
-    const phaseProgress = (phaseTime % PHASE_DURATION) / PHASE_DURATION;
+    const phaseProgress = (phaseTime % dur) / dur;
     const currentWave = Math.sin(pulse * 0.25);
 
     state.barriers.forEach((b) => {
